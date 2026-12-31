@@ -1,5 +1,15 @@
-const CACHE_NAME = 'hopgo-shell-v1';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/pwa-192x192.png', '/pwa-512x512.png'];
+const CACHE_NAME = 'hopgo-shell-v2';
+const BASE_PATH = new URL(self.registration.scope).pathname.endsWith('/')
+  ? new URL(self.registration.scope).pathname
+  : `${new URL(self.registration.scope).pathname}/`;
+const APP_SHELL = [
+  BASE_PATH,
+  `${BASE_PATH}index.html`,
+  `${BASE_PATH}manifest.webmanifest`,
+  `${BASE_PATH}icon.svg`,
+  `${BASE_PATH}pwa-192x192.png`,
+  `${BASE_PATH}pwa-512x512.png`,
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -26,7 +36,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE_PATH)) return;
 
   event.respondWith(
     caches.match(request).then((cached) => {
@@ -46,13 +56,21 @@ self.addEventListener('fetch', (event) => {
 
       return fetch(request)
         .then((response) => {
-          if (response && response.ok && (url.pathname.startsWith('/assets/') || request.destination === 'document' || request.destination === 'font' || request.destination === 'image')) {
+          if (
+            response &&
+            response.ok &&
+            (url.pathname.startsWith(`${BASE_PATH}assets/`) ||
+              url.pathname.startsWith(`${BASE_PATH}src/assets/`) ||
+              request.destination === 'document' ||
+              request.destination === 'font' ||
+              request.destination === 'image')
+          ) {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           }
           return response;
         })
-        .catch(() => caches.match('/index.html'));
+        .catch(() => caches.match(`${BASE_PATH}index.html`));
     })
   );
 });
