@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* HopGo Brand Palette — Forest Green, Sage Green, Vibrant Orange & Warm Alabaster */
+  /* Primary Brand Forest Green Scale (mapped onto semantic plum tokens for full-app harmony) */
+  --color-plum-50: #eff3ee;
+  --color-plum-100: #dfe7dd;
+  --color-plum-200: #c2d1be;
+  --color-plum-300: #9cb396;
+  --color-plum-400: #7a9673;
+  --color-plum-500: #5b7456;
+  --color-plum-600: #3d5b44;
+  --color-plum-700: #174c3c;
+  --color-plum-800: #0f3d2e;
+  --color-plum-900: #0a3b2e;
+  --color-plum-950: #07241c;
+
+  /* Vibrant HopGo Orange CTA Scale (mapped onto coral tokens) */
+  --color-coral-50: #fff4eb;
+  --color-coral-100: #ffe5cf;
+  --color-coral-200: #ffcb9e;
+  --color-coral-300: #ff9a47;
+  --color-coral: #ff7a1a;
+  --color-coral-600: #e56200;
+  --color-coral-700: #b84a00;
+
+  /* Sage Green Accent Scale (mapped onto mint tokens) */
+  --color-mint-50: #f0f4ee;
+  --color-mint-100: #e0e9dc;
+  --color-mint-200: #c3d3bc;
+  --color-mint-300: #9db494;
+  --color-mint: #738d6e;
+  --color-mint-600: #5b7456;
+  --color-mint-700: #42573e;
+
+  /* Clean Warm Neutral Surfaces */
+  --color-cream: #faf8f5;
+  --color-cream-soft: #f2f0ea;
+  --color-cream-muted: #e5e1d8;
+
+  /* Direct semantic aliases matching brand guidelines */
+  --color-forest: #0a3b2e;
+  --color-forest-dark: #07241c;
+  --color-sage: #738d6e;
+  --color-sage-soft: #eef2ec;
+  --color-orange-brand: #ff7a1a;
+
+  /* Elevation */
+  --shadow-soft: 0 10px 30px -14px rgba(10, 59, 46, 0.1), 0 2px 10px -2px rgba(10, 59, 46, 0.04);
+  --shadow-elevated: 0 22px 54px -20px rgba(10, 59, 46, 0.16), 0 8px 20px -8px rgba(10, 59, 46, 0.06);
+  --shadow-soft-dark: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+
+  /* Radii */
+  --radius-card: 24px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    font-family: inherit;
+  }
+
+  input, select, textarea {
+    font-size: 16px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-coral);
+    outline-offset: 2px;
+  }
+}
+
+/* Soft airy hero gradient matching uploaded HopGo web designs */
+.hopgo-mesh-light {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(at 92% 8%, rgba(255, 138, 61, 0.08) 0px, transparent 48%),
+    radial-gradient(at 8% 20%, rgba(115, 141, 110, 0.1) 0px, transparent 44%),
+    linear-gradient(180deg, #fafbf9 0%, #f4f6f2 100%);
+}
+
+.dark .hopgo-mesh-light {
+  background-color: #07241c;
+  background-image:
+    radial-gradient(at 88% 12%, rgba(255, 122, 26, 0.12) 0px, transparent 48%),
+    radial-gradient(at 12% 18%, rgba(115, 141, 110, 0.16) 0px, transparent 46%),
+    linear-gradient(180deg, #07241c 0%, #0a2d23 100%);
+}
+
+/* Deep Forest Green accent card/banner */
+.hopgo-mesh-plum {
+  background-color: #0a3b2e;
+  background-image:
+    radial-gradient(at 85% 18%, rgba(255, 122, 26, 0.24) 0px, transparent 54%),
+    radial-gradient(at 12% 84%, rgba(115, 141, 110, 0.28) 0px, transparent 52%);
+}
+
+/* Warm HopGo Orange CTA banner matching bottom banners in uploaded page designs */
+.hopgo-orange-banner {
+  background-color: #f38849;
+  background-image: linear-gradient(108deg, #f8a263 0%, #f28444 52%, #e9702f 100%);
+}
+
+.hopgo-card-surface {
+  background-color: #ffffff;
+  box-shadow: var(--shadow-soft);
+}
+
+.dark .hopgo-card-surface {
+  background-color: rgba(15, 61, 46, 0.72);
+  box-shadow: var(--shadow-soft-dark);
+}
+
+/* Dashed step connectors for "How it works" */
+.hopgo-step-connector {
+  border-top: 2px dashed rgba(115, 141, 110, 0.42);
+}
+
+/* Safe area helpers */
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Pulsing dot strictly for live route preview indicator */
+@keyframes hopgo-pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.hopgo-pulse-ring {
+  animation: hopgo-pulse-ring 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hopgo-pulse-ring {
+    animation: none;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "هاپگو | HopGo",
+  "description": "پلتفرم مراقبت از سگ و گربه و درخواست هاپ‌گردی در ایران با طراحی مدرن، راست‌چین و موبایل‌محور.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

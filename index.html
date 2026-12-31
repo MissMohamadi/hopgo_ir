@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>هاپگو | پلتفرم مراقبت از سگ و گربه و هاپ‌گردی</title>
+    <meta
+      name="description"
+      content="هاپگو؛ پلتفرم مراقبت از سگ و گربه برای صاحبان پت در ایران. ثبت درخواست هاپ‌گردی، پیگیری سلامت، مدیریت یادآورها و ارتباط با همیارها."
+    />
+    <meta property="og:title" content="هاپگو | مراقبت هوشمند و انسانی از سگ و گربه" />
+    <meta
+      property="og:description"
+      content="درخواست هاپ‌گردی، مدیریت پرونده‌ی حیوانات خانگی و پیگیری سلامت پت با تجربه‌ی فارسی، سریع و موبایل‌محور."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- PWA & Mobile Web App Metadata -->
+    <meta name="theme-color" content="#0A3B2E" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="هاپگو" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/hopgo-logo_78c4392d.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/aistudio/hopgo-logo_78c4392d.png" />
+
+    <!-- Sync initial theme before paint to prevent FOUC -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hopgo:theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = saved === 'dark' || (!saved && prefersDark);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-plum-950 dark:bg-plum-950 dark:text-cream antialiased selection:bg-coral/20 selection:text-plum-950 dark:selection:text-cream">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

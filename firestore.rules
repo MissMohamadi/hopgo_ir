@@ -1,0 +1,150 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPhoneHash(id) {
+      return id is string && id.size() == 64 && id.matches('^[a-f0-9]{64}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Strict schema blueprint matching firebase-blueprint.json
+    function isValidUserProfile(data, expectedUid) {
+      return data.keys().hasAll([
+          'ownerId',
+          'email',
+          'phone',
+          'displayName',
+          'city',
+          'neighborhood',
+          'activeMode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'email',
+          'phone',
+          'displayName',
+          'city',
+          'neighborhood',
+          'activeMode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == expectedUid
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.phone is string
+        && data.phone.size() == 11
+        && data.phone.matches('^09[0-9]{9}$')
+        && data.displayName is string
+        && data.displayName.size() <= 100
+        && data.city is string
+        && data.city.size() <= 60
+        && data.neighborhood is string
+        && data.neighborhood.size() <= 100
+        && data.activeMode is string
+        && (data.activeMode == 'owner' || data.activeMode == 'helper')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRegisteredPhone(data, expectedUid) {
+      return data.keys().hasAll(['ownerId', 'registered', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'registered', 'createdAt'])
+        && data.ownerId is string
+        && data.ownerId == expectedUid
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.registered == true
+        && data.createdAt is timestamp;
+    }
+
+    // Owner-only user profile (contains PII: email & phone)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'phone',
+          'displayName',
+          'city',
+          'neighborhood',
+          'activeMode',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId);
+    }
+
+    // Non-PII membership marker keyed by SHA-256 hash of mobile number (single-doc get only; no list)
+    match /registeredPhones/{phoneHash} {
+      allow get: if isValidPhoneHash(phoneHash);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidPhoneHash(phoneHash)
+        && isValidRegisteredPhone(incoming(), request.auth.uid)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidPhoneHash(phoneHash)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account profile created upon Google Sign-In.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email address.",
+          "maxLength": 254
+        },
+        "phone": {
+          "type": "string",
+          "description": "Normalized 11-digit Iranian mobile number (09xxxxxxxxx).",
+          "minLength": 11,
+          "maxLength": 11,
+          "pattern": "^09[0-9]{9}$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google profile or user input.",
+          "maxLength": 100
+        },
+        "city": {
+          "type": "string",
+          "description": "Selected city name.",
+          "maxLength": 60
+        },
+        "neighborhood": {
+          "type": "string",
+          "description": "Selected neighborhood name.",
+          "maxLength": 100
+        },
+        "activeMode": {
+          "type": "string",
+          "description": "Preferred dashboard role mode.",
+          "enum": ["owner", "helper"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "phone",
+        "displayName",
+        "city",
+        "neighborhood",
+        "activeMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RegisteredPhone": {
+      "title": "Registered Phone Marker",
+      "description": "Non-PII membership marker keyed by SHA-256 hash of a normalized mobile number so returning users skip the new-member prompt.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID that registered this hashed mobile number.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "registered": {
+          "type": "boolean",
+          "description": "Always true indicating membership exists."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["ownerId", "registered", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-only user profile document storing verified Google email and mobile number."
+    },
+    "/registeredPhones/{phoneHash}": {
+      "schema": {
+        "$ref": "#/entities/RegisteredPhone"
+      },
+      "description": "Non-PII membership lookup document keyed by lowercase SHA-256 hex hash of the normalized mobile number. Supports single-document get only; list is disabled."
+    }
+  }
+}
